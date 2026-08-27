@@ -1,0 +1,32 @@
+services:
+  # ── Vulnerable lab (the one to attack) ──────────────────────────────────
+  lab:
+    build: .
+    image: xss-csp-bypass-lab:latest
+    container_name: xss-csp-bypass-lab
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+    healthcheck:
+      # Node 18+ ships global fetch, so no curl/wget is needed inside the image
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  # ── Fixed variant (side-by-side comparison for the white-box approach) ──
+  # Starts the same image but runs secure-server.js instead of server.js.
+  lab-secure:
+    image: xss-csp-bypass-lab:latest
+    container_name: xss-csp-bypass-lab-secure
+    command: ["node", "secure-server.js"]
+    ports:
+      - "3001:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+    restart: unless-stopped
