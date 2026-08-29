@@ -1,0 +1,49 @@
+services:
+  lab-01-basic-xxe:
+    build:
+      context: ..
+      dockerfile: XXE/labs/Lab-01-Basic-XXE/Dockerfile
+    ports:
+      - "8001:80"
+    networks:
+      - lab01-network
+
+  lab-02-xxe-ssrf:
+    build:
+      context: ..
+      dockerfile: XXE/labs/Lab-02-XXE-SSRF/Dockerfile
+    ports:
+      - "8002:80"
+    networks:
+      - lab02-network
+
+  lab-02-inventory-admin:
+    build:
+      context: ..
+      dockerfile: XXE/labs/Lab-02-XXE-SSRF/internal-admin/Dockerfile
+    networks:
+      - lab02-network
+
+  lab-03-xinclude:
+    build:
+      context: ..
+      dockerfile: XXE/labs/Lab-03-XInclude/Dockerfile
+    ports:
+      - "8003:80"
+    networks:
+      - lab03-network
+
+  lab-04-local-dtd:
+    build:
+      context: ..
+      dockerfile: XXE/labs/Lab-04-Local-DTD/Dockerfile
+    ports:
+      - "8004:80"
+    networks:
+      - lab04-network
+
+networks:
+  lab01-network:
+  lab02-network:
+  lab03-network:
+  lab04-network:

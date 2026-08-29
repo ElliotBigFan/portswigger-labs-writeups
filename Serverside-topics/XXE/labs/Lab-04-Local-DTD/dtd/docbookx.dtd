@@ -1,0 +1,3 @@
+<!-- Deliberately minimal local DTD for the training lab. -->
+<!ENTITY % ISOamso "&#x2212;">
+%ISOamso;
