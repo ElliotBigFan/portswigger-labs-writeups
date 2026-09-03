@@ -1,0 +1,19 @@
+{
+  "name": "lab-ssti-handlebars-documented-exploit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "White-box reimplementation of PortSwigger Web Security Academy Lab: Server-side template injection in an unknown language with a documented exploit (Node.js/Express + Handlebars 4.0.12)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:secure": "node secure-server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "handlebars": "4.0.12"
+  }
+}

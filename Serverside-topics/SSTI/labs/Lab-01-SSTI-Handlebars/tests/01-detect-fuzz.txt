@@ -1,0 +1,11 @@
+# Detection fuzz string — PortSwigger "detect" stage for the
+# "unknown language" SSTI lab. Submit it URL-encoded as the value of the
+# `message` parameter:
+#
+#   GET /?message=${{<%[%'"}}%\
+#
+# If the application evaluates template syntax server-side, the parser
+# rejects the malformed tokens and the reflected error message identifies
+# the engine. Here the error names Handlebars.
+
+${{<%[%'"}}%\
