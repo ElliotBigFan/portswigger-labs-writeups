@@ -1,0 +1,49 @@
+services:
+  lab-01-blind-ssrf-shellshock:
+    build:
+      context: ..
+      dockerfile: SSRF/labs/Lab-01-Blind-SSRF-Shellshock/Dockerfile
+    ports:
+      - "8101:80"
+    networks:
+      - ssrf01-network
+
+  lab-01-internal-shellshock:
+    build:
+      context: ..
+      dockerfile: SSRF/labs/Lab-01-Blind-SSRF-Shellshock/internal-shellshock/Dockerfile
+    expose:
+      - "8080"
+    networks:
+      - ssrf01-network
+
+  lab-01-oob-listener:
+    build:
+      context: ..
+      dockerfile: SSRF/labs/Lab-01-Blind-SSRF-Shellshock/oob-listener/Dockerfile
+    ports:
+      - "8181:80"
+    networks:
+      - ssrf01-network
+
+  lab-02-whitelist-filter:
+    build:
+      context: ..
+      dockerfile: SSRF/labs/Lab-02-Whitelist-Filter/Dockerfile
+    ports:
+      - "8102:80"
+    networks:
+      - ssrf02-network
+
+  lab-02-internal-admin:
+    build:
+      context: ..
+      dockerfile: SSRF/labs/Lab-02-Whitelist-Filter/internal-admin/Dockerfile
+    expose:
+      - "80"
+    networks:
+      - ssrf02-network
+
+networks:
+  ssrf01-network:
+  ssrf02-network:

@@ -1,0 +1,4 @@
+RewriteEngine On
+
+# Route the simulated internal administration endpoints to the PHP controller.
+RewriteRule ^admin(?:/.*)?$ index.php [END,QSA]
