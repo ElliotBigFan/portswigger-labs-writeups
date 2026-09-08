@@ -1,0 +1,69 @@
+services:
+  # ── Vulnerable lab (the one to attack) ─────────────────────────────────
+  # Serves BOTH virtual hosts on port 3100 (routed by Host header):
+  #   main site : http://academy.lvh.me:3100
+  #   sibling   : http://cms-academy.lvh.me:3100
+  lab:
+    build: .
+    image: samesite-sibling-lab:latest
+    container_name: samesite-sibling-lab
+    ports:
+      - "${LAB_HTTP_PORT:-3100}:3000"
+    environment:
+      PORT: 3000
+      LAB_ID: academy
+      # Fixed victim password for reproducible testing (optional; random otherwise)
+      VICTIM_PASSWORD: ${VICTIM_PASSWORD:-}
+      # Advertised sibling origin (used in the ACAO leak clue). Change the
+      # port here too if you run the lab on a non-default LAB_HTTP_PORT.
+      SIBLING_ORIGIN: http://cms-academy.lvh.me:${LAB_HTTP_PORT:-3100}
+    healthcheck:
+      # Probe via Host header (avoids depending on lvh.me DNS inside the container)
+      test: ["CMD", "python", "-c", "import http.client; c=http.client.HTTPConnection('127.0.0.1',3000); c.request('GET','/',headers={'Host':'academy.lvh.me:3100'}); print(c.getresponse().status)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  # ── Fixed variant (side-by-side comparison) ────────────────────────────
+  # Same image, but runs secure_server.py (the CMS XSS is output-encoded).
+  # Reachable on host port 3101:
+  #   main site : http://academy.lvh.me:3101
+  #   sibling   : http://cms-academy.lvh.me:3101
+  lab-secure:
+    image: samesite-sibling-lab:latest
+    container_name: samesite-sibling-lab-secure
+    command: ["python", "secure_server.py"]
+    ports:
+      - "${LAB_SECURE_PORT:-3101}:3000"
+    environment:
+      PORT: 3000
+      LAB_ID: academy
+      VICTIM_PASSWORD: ${VICTIM_PASSWORD:-}
+      SIBLING_ORIGIN: http://cms-academy.lvh.me:${LAB_SECURE_PORT:-3101}
+    restart: unless-stopped
+
+  # ── Exploit server (attacker infrastructure) ───────────────────────────
+  # A CROSS-SITE origin relative to *.lvh.me — stands in for the PortSwigger
+  # exploit server. The exfil payload points at COLLECTOR_URL:
+  #   • set it to your EXTERNAL webhook tool (webhook.site / Pipedream /
+  #     Burp Collaborator oastify URL) to use it as the "Collaborator", or
+  #   • leave it unset to use the built-in optional /collect + /logs fallback.
+  #   editor  : http://localhost:8890
+  #   exploit : http://localhost:8890/exploit
+  exploit-server:
+    image: samesite-sibling-lab:latest
+    container_name: samesite-sibling-exploit
+    command: ["python", "exploit_server.py"]
+    ports:
+      - "${EXPLOIT_PORT:-8890}:8888"
+    environment:
+      PORT: 8888
+      LAB_WS: ws://academy.lvh.me:${LAB_HTTP_PORT:-3100}/chat
+      # Pass through from your shell. Examples:
+      #   COLLECTOR_URL=https://webhook.site/YOUR-TOKEN docker compose up -d
+      #   COLLECTOR_URL=https://YOUR-COLLABORATOR-PAYLOAD.oastify.com docker compose up -d
+      # Unset → exploit_server falls back to its built-in /collect + /logs.
+      COLLECTOR_URL: ${COLLECTOR_URL:-}
+    restart: unless-stopped
