@@ -1,0 +1,38 @@
+﻿services:
+  # â”€â”€ Vulnerable lab (the one to attack) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  lab:
+    build: .
+    image: web-cache-poisoning-multiple-headers:latest
+    container_name: web-cache-poisoning-lab
+    ports:
+      - "${LAB_HTTP_PORT:-3200}:3000"
+    environment:
+      PORT: 3000
+      LAB_ID: academy
+      EXPLOIT_ORIGIN: http://localhost:${EXPLOIT_HTTPS_PORT:-9444}
+    restart: unless-stopped
+
+  # â”€â”€ Fixed variant (side-by-side comparison) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  lab-secure:
+    image: web-cache-poisoning-multiple-headers:latest
+    container_name: web-cache-poisoning-lab-secure
+    command: ["python", "secure_server.py"]
+    ports:
+      - "${LAB_SECURE_PORT:-3201}:3000"
+    environment:
+      PORT: 3000
+      LAB_ID: academy
+    restart: unless-stopped
+
+  # â”€â”€ Exploit server (attacker infrastructure) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  exploit-server:
+    image: web-cache-poisoning-multiple-headers:latest
+    container_name: web-cache-poisoning-exploit
+    command: ["python", "exploit_server.py"]
+    ports:
+      - "${EXPLOIT_PORT:-8892}:8890"
+      - "${EXPLOIT_HTTPS_PORT:-9444}:9443"
+    environment:
+      PORT: 8890
+      HTTPS_PORT: 9443
+    restart: unless-stopped
