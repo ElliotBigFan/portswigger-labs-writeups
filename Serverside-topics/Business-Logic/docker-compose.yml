@@ -1,0 +1,21 @@
+services:
+  lab-01-email-address-parsing:
+    build:
+      context: ..
+      dockerfile: Business-Logic/labs/Lab-01-Email-Address-Parsing/Dockerfile
+    ports:
+      - "8301:80"
+    networks:
+      - business-logic-network
+
+  lab-02-encryption-oracle:
+    build:
+      context: ..
+      dockerfile: Business-Logic/labs/Lab-02-Encryption-Oracle/Dockerfile
+    ports:
+      - "8302:80"
+    networks:
+      - business-logic-network
+
+networks:
+  business-logic-network:

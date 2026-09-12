@@ -1,0 +1,135 @@
+.logic-shell {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 24px 60px;
+}
+
+.site-header .header-inner {
+    min-height: 150px;
+}
+
+.site-header .shop-logo {
+    width: 300px;
+}
+
+.panel {
+    border: 1px solid #d7dde1;
+    border-radius: 4px;
+    background: #fff;
+    padding: 28px;
+    box-shadow: 0 1px 2px #0000000d;
+}
+
+.panel h1 {
+    margin: 0 0 10px;
+    font-size: 30px;
+}
+
+.panel h2 {
+    margin: 28px 0 10px;
+    font-size: 22px;
+}
+
+.muted {
+    color: #5f6b72;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 620px;
+    margin: 16px 0;
+}
+
+.field label {
+    font-weight: 700;
+}
+
+.field input {
+    height: 42px;
+    border: 1px solid #b6c1c7;
+    border-radius: 3px;
+    padding: 0 11px;
+    font-size: 16px;
+}
+
+.logic-btn {
+    display: inline-block;
+    border: 0;
+    border-radius: 2px;
+    background: #e64b32;
+    color: #fff;
+    padding: 11px 19px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.logic-btn:hover {
+    background: #c83b26;
+}
+
+.notice {
+    margin: 18px 0;
+    border-left: 4px solid #0d6e93;
+    background: #eef7fa;
+    padding: 14px 16px;
+}
+
+.error {
+    border-color: #c83232;
+    background: #fff1f1;
+    color: #8d1717;
+}
+
+.success {
+    border-color: #2d8b57;
+    background: #effaf3;
+    color: #17623a;
+}
+
+.solved-banner {
+    border-radius: 4px;
+    background: #061957;
+    color: #fff;
+    padding: 16px 20px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.nav-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 18px 0;
+}
+
+.nav-row a {
+    text-decoration: underline;
+}
+
+.code-note {
+    border-radius: 3px;
+    background: #f5f6f7;
+    padding: 2px 5px;
+    font-family: Consolas, monospace;
+}
+
+@media (max-width: 700px) {
+    .logic-shell {
+        padding: 20px 14px;
+    }
+
+    .site-header .header-inner {
+        min-height: 110px;
+    }
+
+    .site-header .shop-logo {
+        width: 220px;
+    }
+
+    .panel {
+        padding: 20px;
+    }
+}
