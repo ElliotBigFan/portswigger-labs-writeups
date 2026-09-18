@@ -1,47 +1,47 @@
-# Bypass cơ chế chống brute-force của GraphQL
+# Bypassing GraphQL brute-force protection
 
-## 1. Nguồn gốc và mục tiêu
+## 1. Origin and objective
 
-Lab local này mô phỏng [lab GraphQL brute-force protection bypass của PortSwigger](https://portswigger.net/web-security/graphql/lab-graphql-brute-force-protection-bypass).
+This local lab recreates the [PortSwigger GraphQL brute-force protection bypass lab](https://portswigger.net/web-security/graphql/lab-graphql-brute-force-protection-bypass).
 
-Tài liệu tham khảo về alias trong writeup đối chiếu với tài liệu chính thức [What is GraphQL? - Aliases](https://portswigger.net/web-security/graphql/what-is-graphql#aliases).
+The alias behavior referenced in this writeup is documented in the official [What is GraphQL? - Aliases](https://portswigger.net/web-security/graphql/what-is-graphql#aliases) documentation.
 
-Mục tiêu là sử dụng GraphQL aliases để thử nhiều mật khẩu của `carlos` trong cùng một HTTP request, qua đó vượt qua rate limiter chỉ đếm số request.
+The objective is to use GraphQL aliases to test multiple passwords for `carlos` in a single HTTP request, bypassing a rate limiter that counts requests rather than authentication attempts.
 
-Trong bản local, mật khẩu đúng của Carlos là `michael` để kết quả có thể tái hiện ổn định.
+In this local implementation, Carlos's correct password is `michael` so that the result can be reproduced consistently.
 
-## 2. Build và khởi động lab
+## 2. Build and start the lab
 
-Mở terminal tại thư mục chứa `docker-compose.yml` của topic `GraphQL`:
+Open a terminal in the directory containing the topic's `docker-compose.yml` file:
 
 ```powershell
 docker compose up --build -d
 ```
 
-Mở lab:
+Open the lab at:
 
 ```text
 http://localhost:8402
 ```
 
-Dừng topic:
+Stop the topic with:
 
 ```powershell
 docker compose down
 ```
 
-## 3. Root cause và phân tích source code lỗi
+## 3. Root cause and vulnerable source-code analysis
 
-Ứng dụng giới hạn số lượng HTTP request, nhưng không giới hạn số lần thực thi resolver `login` bên trong một GraphQL document.
+The application limits the number of HTTP requests, but it does not limit how many times the `login` resolver can be executed inside one GraphQL document.
 
-Source chính nằm tại [`app/graphql.php`](app/graphql.php). Luồng xử lý có hai nhánh:
+The main source file is [`app/graphql.php`](app/graphql.php). The request handling has two relevant paths:
 
-1. Request login thông thường: rate limiter được kiểm tra.
-2. Request chứa nhiều aliases: mỗi alias được xử lý trong vòng lặp mà không tăng hoặc kiểm tra `login_attempts`.
+1. A normal login request: the rate limiter is checked.
+2. A request containing multiple aliases: each alias is processed in a loop without incrementing or checking `login_attempts` again.
 
-### 3.1. Rate limiter chỉ đếm HTTP request
+### 3.1. The rate limiter only counts HTTP requests
 
-Ở nhánh login thông thường, ứng dụng dọn các timestamp cũ rồi chặn sau 5 request trong 10 giây:
+For a normal login request, the application removes old timestamps and blocks the request after five requests within ten seconds:
 
 ```php
 $now = time();
@@ -57,11 +57,11 @@ if (count($_SESSION['login_attempts']) >= 5) {
 $_SESSION['login_attempts'][] = $now;
 ```
 
-Đoạn code này chỉ được chạy khi parser không tìm thấy danh sách nhiều alias. Vì vậy, nó đang đồng nhất một HTTP request với một lần thử đăng nhập.
+This code runs only when the parser does not find a multi-alias request. It therefore treats one HTTP request as one login attempt.
 
-### 3.2. Alias tạo ra nhiều lần gọi resolver
+### 3.2. Aliases create multiple resolver calls
 
-Parser nhận diện các mutation `login` trong query:
+The parser identifies `login` mutations in the query:
 
 ```php
 preg_match_all(
@@ -72,7 +72,7 @@ preg_match_all(
 );
 ```
 
-Sau đó ứng dụng lặp qua toàn bộ kết quả:
+The application then loops over every match:
 
 ```php
 $result = [];
@@ -91,9 +91,9 @@ foreach ($matches as $match) {
 }
 ```
 
-Vòng lặp này thực hiện nhiều credential checks nhưng không gọi lại rate limiter. Đây là điểm logic sai và cũng là brute-force sink của lab.
+This loop performs multiple credential checks without invoking the rate limiter again. That is the logic flaw and the brute-force sink in this lab.
 
-Alias là tên thay thế cho một field trong response. Tên alias không làm thay đổi resolver được gọi; vì vậy nhiều alias vẫn gọi cùng resolver `login` nhiều lần trong một GraphQL document. Parser local chấp nhận tên alias GraphQL hợp lệ như `attempt0`, `bruteforce0` hoặc `password23`.
+An alias changes the name of a field in the response, but it does not change which resolver is executed. As a result, multiple aliases invoke the same `login` resolver multiple times within one GraphQL document. The local parser accepts valid GraphQL alias names such as `attempt0`, `bruteforce0`, and `password23`.
 
 ### 3.3. Data flow
 
@@ -109,13 +109,13 @@ flowchart LR
     H --> I["Lab solved"]
 ```
 
-## 4. Reproduce từng bước
+## 4. Step-by-step reproduction
 
-### Step 1 - Xác định request login bình thường
+### Step 1 - Identify the normal login request
 
-Mở **My account**, nhập một mật khẩu sai cho `carlos`, sau đó bắt request bằng Burp.
+Open **My account**, enter an incorrect password for `carlos`, and intercept the request with Burp.
 
-Request GraphQL rút gọn:
+A shortened GraphQL request looks like this:
 
 ```json
 {
@@ -130,13 +130,13 @@ Request GraphQL rút gọn:
 }
 ```
 
-Mục đích của bước này là xác định mutation, tên input và các field response mà ứng dụng chấp nhận.
+The purpose of this step is to identify the mutation name, input structure, and response fields accepted by the application.
 
-![Request login cơ bản với mật khẩu sai và response success false](assets/step-01-baseline-login.png)
+![Baseline login request with an incorrect password and a false response](assets/step-01-baseline-login.png)
 
-### Step 2 - Xác nhận rate limit
+### Step 2 - Confirm the rate limit
 
-Gửi nhiều request sai trong Burp Repeater. Sau khi vượt ngưỡng, server trả về:
+Send several incorrect requests in Burp Repeater. After the threshold is exceeded, the server returns:
 
 ```json
 {
@@ -148,17 +148,17 @@ Gửi nhiều request sai trong Burp Repeater. Sau khi vượt ngưỡng, server
 }
 ```
 
-Kết quả này cho thấy defense đang áp dụng ở cấp HTTP request. Đây là manh mối để kiểm tra liệu một request GraphQL có thể chứa nhiều lần thử hay không.
+This result shows that the defense is applied at the HTTP-request level. That is a clue to investigate whether one GraphQL request can contain multiple login attempts.
 
-Ảnh dưới đây ghi lại request login với mật khẩu sai và response `Too many requests` sau khi vượt ngưỡng rate limit:
+The following image records the incorrect login request and the `Too many requests` response after the rate limit is exceeded:
 
-![Response Too many requests sau khi vượt rate limit](assets/step-02-rate-limit.png)
+![Too many requests response after exceeding the rate limit](assets/step-02-rate-limit.png)
 
-### Step 3 - Hiểu cơ chế GraphQL alias
+### Step 3 - Understand GraphQL aliases
 
-Alias đổi tên key trong response nhưng không đổi resolver được thực thi.
+An alias changes the response key but does not change the resolver that is executed.
 
-Ví dụ:
+For example:
 
 ```graphql
 mutation {
@@ -173,13 +173,13 @@ mutation {
 }
 ```
 
-Request HTTP chỉ có một lần gửi, nhưng GraphQL xử lý hai lời gọi `login` độc lập. Response sẽ chứa hai key `attempt0` và `attempt1`.
+Only one HTTP request is sent, but GraphQL processes two independent `login` calls. The response contains two keys, `attempt0` and `attempt1`.
 
-### Step 4 - Dùng script tạo hàng loạt alias
+### Step 4 - Generate many aliases with a script
 
-Để dò password ta cần tạo một GraphQL request lớn với nhiều alias. Việc viết thủ công hàng chục hoặc hàng trăm mutation rất dễ sai, vì vậy PortSwigger khuyến nghị dùng script để sinh request.
+To test multiple passwords, we need to create a large GraphQL request containing many aliases. Writing dozens or hundreds of mutations manually is error-prone, so PortSwigger recommends using a script to generate the request.
 
-Script dưới đây dùng đúng danh sách password của authentication labs, tạo một alias `bruteforceN` cho mỗi password và copy phần mutation vào clipboard:
+The following script uses the password list from the PortSwigger authentication labs, creates one `bruteforceN` alias for each password, and copies the mutation to the clipboard:
 
 ````javascript
 const passwords = `
@@ -212,23 +212,23 @@ copy(query);
 console.log('The query has been copied to your clipboard.');
 ````
 
-Cách chạy script:
+Run the script as follows:
 
-1. Mở lab trong Burp Browser.
-2. Nhấp chuột phải trên trang và chọn **Inspect**.
-3. Chọn tab **Console**.
-4. Dán script, sau đó nhấn **Enter**.
-5. Dán phần mutation đã được copy vào tab **Repeater** và đặt nó trong một request GraphQL hợp lệ.
+1. Open the lab in Burp Browser.
+2. Right-click the page and select **Inspect**.
+3. Select the **Console** tab.
+4. Paste the script and press **Enter**.
+5. Paste the generated mutation into Repeater and place it inside a valid GraphQL request.
 
-Ảnh dưới đây ghi lại việc script được chạy trong Console và thông báo request đã được copy vào clipboard:
+The following image records the script running in the Burp Browser Console and the message confirming that the request was copied to the clipboard:
 
-![Script tạo GraphQL aliases trong Burp Browser Console](assets/step-04-alias-script.png)
+![Script generating GraphQL aliases in the Burp Browser Console](assets/step-04-alias-script.png)
 
-Lưu ý: script chỉ tạo phần GraphQL mutation; nó không tự gửi request. Việc gửi request được thực hiện trong Repeater để người học có thể quan sát request và response.
+The script only generates the GraphQL mutation; it does not send the request. The request is sent from Repeater so that the learner can inspect both the request and the response.
 
-### Step 5 - Gửi mutation brute-force
+### Step 5 - Send the brute-force mutation
 
-Sau step 4 ta tạo được một alias cho mỗi mật khẩu trong danh sách password của PortSwigger kiểu:
+After Step 4, the script generates one alias for each password in the PortSwigger password list, for example:
 
 ```
 bruteforce0:login(input:{password: "123456", username: "carlos"}) {
@@ -263,47 +263,47 @@ bruteforce4:login(input:{password: "123456789", username: "carlos"}) {
 
 ```
 
-Payload này được sử dụng vì mỗi alias tạo ra một credential attempt nhưng toàn bộ document vẫn nằm trong một HTTP request. Field `success` được yêu cầu để dễ xác định alias nào đúng.
+This payload is effective because each alias creates a separate credential attempt while the entire document remains inside one HTTP request. The `success` field is requested so that the successful alias can be identified easily.
 
-Trong request được tạo bởi script, alias `bruteforce23` tương ứng với password `michael`. Chỉ cần tìm object có `"success": true` trong response để xác định alias thành công.
+In the generated request, alias `bruteforce23` corresponds to the password `michael`. Search the response for the object containing `"success": true` to identify the successful alias.
 
-### Step 6 - Xác định alias thành công
+### Step 6 - Identify the successful alias
 
-Gửi mutation trong Burp và tìm response có:
+Send the mutation in Burp and search the response for:
 
 ```json
 "success": true
 ```
 
-Alias tương ứng cho biết mật khẩu chính xác. Với bản local, mật khẩu là:
+The corresponding alias reveals the correct password. In this local implementation, the password is:
 
 ```text
 michael
 ```
 
-Ảnh dưới đây chứng minh trực tiếp alias `bruteforce23` thử password `michael` và response trả về `"success": true` cùng token hợp lệ:
+The following image directly demonstrates alias `bruteforce23` testing the password `michael` and receiving `"success": true` with a valid token:
 
-![Alias bruteforce23 trả về success true](assets/step-06-alias-success.png)
+![Alias bruteforce23 returning success true](assets/step-06-alias-success.png)
 
-### Step 7 - Đăng nhập bình thường
+### Step 7 - Log in normally
 
-Sử dụng credential đã khôi phục:
+Use the recovered credentials:
 
 ```text
 carlos:michael
 ```
 
-Ứng dụng chấp nhận đăng nhập và hiển thị banner **Lab solved**.
+The application accepts the login and displays the **Lab solved** banner.
 
-Ảnh xác nhận đăng nhập thành công bằng credential đã khôi phục:
+The following image confirms a successful login using the recovered credentials:
 
-![Đăng nhập thành công bằng tài khoản Carlos](assets/step-06-login-success.png)
+![Successful login with the Carlos account](assets/step-06-login-success.png)
 
-## 5. Secure reference và hướng dẫn fix
+## 5. Secure reference and remediation
 
-Đối chiếu với [`secure-reference/graphql.php`](secure-reference/graphql.php).
+Compare the vulnerable implementation with [`secure-reference/graphql.php`](secure-reference/graphql.php).
 
-Rate limit an toàn cần tính đến số lượng credential attempts và query cost, không chỉ số HTTP request:
+A secure rate limit must account for the number of credential attempts and the query cost, not only the number of HTTP requests:
 
 ```php
 if ($operationContainsManyLoginFields || $queryCost > 20) {
@@ -312,19 +312,19 @@ if ($operationContainsManyLoginFields || $queryCost > 20) {
 }
 ```
 
-Các biện pháp cần kết hợp:
+The following controls should be combined:
 
-- Rate limit theo account/username, IP/origin và tổng số credential attempts.
-- Từ chối hoặc giới hạn nghiêm ngặt aliases trên authentication mutation.
-- Enforce GraphQL depth limit và query-complexity budget.
-- Sử dụng MFA, account lockout có kiểm soát và monitoring.
-- Không coi một GraphQL document là một login attempt duy nhất.
+- Rate-limit by account or username, IP/origin, and the total number of credential attempts.
+- Reject or strictly limit aliases on authentication mutations.
+- Enforce GraphQL depth limits and a query-complexity budget.
+- Use MFA, controlled account lockout, and monitoring.
+- Do not treat one GraphQL document as a single login attempt.
 
 ## 6. Prevention checklist
 
-- Đếm số lần resolver authentication được thực thi, không chỉ số HTTP request.
-- Áp dụng throttling theo account, identity và origin.
-- Chặn alias-heavy authentication mutations.
-- Enforce query depth và complexity limits.
-- Giữ response lỗi đăng nhập đồng nhất để giảm khả năng enumeration.
-- Bổ sung MFA và cảnh báo khi có nhiều credential failures.
+- Count authentication-resolver executions, not only HTTP requests.
+- Apply throttling by account, identity, and origin.
+- Block alias-heavy authentication mutations.
+- Enforce query-depth and query-complexity limits.
+- Keep login error responses consistent to reduce account enumeration.
+- Add MFA and alerting for repeated credential failures.
