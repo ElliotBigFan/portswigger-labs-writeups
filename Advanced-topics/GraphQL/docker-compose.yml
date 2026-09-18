@@ -1,0 +1,39 @@
+services:
+  lab-01-hidden-graphql:
+    build:
+      context: ..
+      dockerfile: GraphQL/labs/Lab-01-Finding-Hidden-GraphQL/Dockerfile
+    ports:
+      - "8401:80"
+    networks:
+      - graphql-network
+
+  lab-02-brute-force-bypass:
+    build:
+      context: ..
+      dockerfile: GraphQL/labs/Lab-02-Brute-Force-Protection-Bypass/Dockerfile
+    ports:
+      - "8402:80"
+    networks:
+      - graphql-network
+
+  lab-03-csrf-graphql:
+    build:
+      context: ..
+      dockerfile: GraphQL/labs/Lab-03-CSRF-over-GraphQL/Dockerfile
+    ports:
+      - "8403:80"
+    networks:
+      - graphql-network
+
+  lab-03-exploit-server:
+    build:
+      context: ..
+      dockerfile: GraphQL/labs/Lab-03-CSRF-over-GraphQL/exploit-server/Dockerfile
+    ports:
+      - "8404:80"
+    networks:
+      - graphql-network
+
+networks:
+  graphql-network:

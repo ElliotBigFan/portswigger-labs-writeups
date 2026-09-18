@@ -1,0 +1,155 @@
+.gql-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 26px 22px 56px;
+}
+
+.site-header .header-inner {
+    min-height: 150px;
+}
+
+.site-header .shop-logo {
+    width: 300px;
+}
+
+.gql-card {
+    border: 1px solid #d7dde1;
+    border-radius: 4px;
+    background: #fff;
+    padding: 28px;
+    box-shadow: 0 1px 2px #0000000d;
+}
+
+.gql-card h1 {
+    margin: 0 0 10px;
+    font-size: 30px;
+}
+
+.gql-card h2 {
+    margin: 26px 0 10px;
+    font-size: 21px;
+}
+
+.gql-muted {
+    color: #5f6b72;
+}
+
+.gql-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 18px 0;
+}
+
+.gql-nav a {
+    text-decoration: underline;
+}
+
+.gql-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 650px;
+    margin: 16px 0;
+}
+
+.gql-field label {
+    font-weight: 700;
+}
+
+.gql-field input,
+.gql-field textarea {
+    border: 1px solid #b6c1c7;
+    border-radius: 3px;
+    padding: 10px;
+    font-size: 16px;
+}
+
+.gql-field input {
+    height: 42px;
+}
+
+.gql-button {
+    display: inline-block;
+    border: 0;
+    border-radius: 2px;
+    background: #e64b32;
+    color: #fff;
+    padding: 11px 19px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.gql-button:hover {
+    background: #c83b26;
+}
+
+.gql-notice {
+    margin: 18px 0;
+    border-left: 4px solid #0d6e93;
+    background: #eef7fa;
+    padding: 14px 16px;
+}
+
+.gql-error {
+    border-color: #c83232;
+    background: #fff1f1;
+    color: #8d1717;
+}
+
+.gql-success {
+    border-color: #2d8b57;
+    background: #effaf3;
+    color: #17623a;
+}
+
+.gql-solved {
+    border-radius: 4px;
+    background: #061957;
+    color: #fff;
+    padding: 16px 20px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.gql-code {
+    display: block;
+    overflow: auto;
+    border: 1px solid #e1e5e7;
+    background: #f5f6f7;
+    padding: 14px;
+    white-space: pre-wrap;
+    font-family: Consolas, monospace;
+    font-size: 14px;
+}
+
+.gql-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.gql-table th,
+.gql-table td {
+    border-bottom: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+@media (max-width: 700px) {
+    .gql-shell {
+        padding: 18px 12px;
+    }
+
+    .site-header .header-inner {
+        min-height: 110px;
+    }
+
+    .site-header .shop-logo {
+        width: 220px;
+    }
+
+    .gql-card {
+        padding: 20px;
+    }
+}
