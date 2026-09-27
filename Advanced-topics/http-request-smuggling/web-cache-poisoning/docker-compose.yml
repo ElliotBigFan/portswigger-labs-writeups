@@ -1,0 +1,36 @@
+services:
+  # ── Front-end: CL-only reverse proxy + URL-keyed cache (attack entry) ──
+  frontend:
+    build: .
+    image: http-smuggling-cache-poisoning:latest
+    container_name: http-smuggling-cache-poisoning-frontend
+    ports:
+      - "${LAB_HTTP_PORT:-3300}:3000"
+    environment:
+      PORT: 3000
+      BACKEND_URL: http://backend:3001
+      CACHE_TTL: 60
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # ── Back-end: TE(chunked)-aware origin (internal only) ─────────────────
+  backend:
+    image: http-smuggling-cache-poisoning:latest
+    container_name: http-smuggling-cache-poisoning-backend
+    command: ["python", "backend.py"]
+    environment:
+      PORT: 3001
+      REDIRECT_SCHEME: http
+    restart: unless-stopped
+
+  # ── Exploit server (attacker infrastructure) ───────────────────────────
+  exploit-server:
+    image: http-smuggling-cache-poisoning:latest
+    container_name: http-smuggling-cache-poisoning-exploit
+    command: ["python", "exploit_server.py"]
+    ports:
+      - "${EXPLOIT_PORT:-8893}:8890"
+    environment:
+      PORT: 8890
+    restart: unless-stopped
