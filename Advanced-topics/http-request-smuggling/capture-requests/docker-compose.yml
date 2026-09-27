@@ -1,0 +1,25 @@
+services:
+  # ── Front-end: CL-only reverse proxy + URL-keyed cache (attack entry) ──
+  frontend:
+    build: .
+    image: http-smuggling-capture-requests:latest
+    container_name: http-smuggling-capture-frontend
+    ports:
+      - "${LAB_HTTP_PORT:-3400}:3000"
+    environment:
+      PORT: 3000
+      BACKEND_URL: http://backend:3001
+      CACHE_TTL: 60
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # ── Back-end: TE(chunked)-aware origin (internal only) ─────────────────
+  backend:
+    image: http-smuggling-capture-requests:latest
+    container_name: http-smuggling-capture-backend
+    command: ["python", "backend.py"]
+    environment:
+      PORT: 3001
+      REDIRECT_SCHEME: http
+    restart: unless-stopped
