@@ -1,0 +1,25 @@
+services:
+  lab:
+    build: .
+    image: web-cache-deception-labs:latest
+    container_name: web-cache-deception-lab
+    command: ["python", "app.py"]
+    ports:
+      - "${WCD_PORT:-3210}:3000"
+    environment:
+      PORT: 3000
+      EXPLOIT_ORIGIN: "http://localhost:${WCD_EXPLOIT_PORT:-8894}"
+    restart: unless-stopped
+
+  exploit-server:
+    image: web-cache-deception-labs:latest
+    container_name: web-cache-deception-exploit
+    command: ["python", "exploit_server.py"]
+    ports:
+      - "${WCD_EXPLOIT_PORT:-8894}:8890"
+    environment:
+      PORT: 8890
+      LAB_ORIGIN: "http://host.docker.internal:${WCD_PORT:-3210}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
