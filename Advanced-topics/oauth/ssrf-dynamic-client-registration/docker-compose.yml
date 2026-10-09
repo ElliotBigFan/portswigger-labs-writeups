@@ -1,0 +1,13 @@
+services:
+  lab:
+    build: .
+    image: oauth-ssrf-registration:latest
+    container_name: oauth-ssrf-registration
+    ports:
+      - "${LAB_HTTP_PORT:-4100}:4000"
+    environment:
+      PORT: 4000
+      OAUTH_HOST: oauth.lvh.me:4100
+      BLOG_HOST: blog.lvh.me:4100
+      SECRET_ACCESS_KEY: wJalrXUtnFEMI-K7MDENG-bPxRiCY-EXAMPLEKEY
+    restart: unless-stopped

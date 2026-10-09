@@ -1,0 +1,13 @@
+﻿services:
+  lab:
+    build: .
+    image: oauth-redirect-uri:latest
+    container_name: oauth-redirect-uri
+    ports:
+      - "${LAB_HTTP_PORT:-4300}:4000"
+    environment:
+      PORT: 4000
+      BLOG_HOST: blog.lvh.me:4300
+      SOCIAL_HOST: social.lvh.me:4300
+      EXPLOIT_HOST: exploit.lvh.me:4300
+    restart: unless-stopped
