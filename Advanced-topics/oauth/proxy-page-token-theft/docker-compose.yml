@@ -1,0 +1,14 @@
+services:
+  lab:
+    build: .
+    image: oauth-proxy-page:latest
+    container_name: oauth-proxy-page
+    ports:
+      - "${LAB_HTTP_PORT:-4500}:4000"
+    environment:
+      PORT: 4000
+      BLOG_HOST: blog.lvh.me:4500
+      SOCIAL_HOST: social.lvh.me:4500
+      EXPLOIT_HOST: exploit.lvh.me:4500
+      ADMIN_API_KEY: admin-api-key-proxy-9d2f
+    restart: unless-stopped
