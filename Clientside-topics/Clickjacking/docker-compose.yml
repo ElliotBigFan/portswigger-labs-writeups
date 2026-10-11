@@ -1,0 +1,36 @@
+services:
+  dom-xss-target:
+    build: .
+    image: clickjacking-labs:latest
+    container_name: clickjacking-dom-xss-target
+    command: ["python", "clickjacking_app.py"]
+    ports:
+      - "${CLICKJACKING_DOM_PORT:-3221}:3000"
+    environment:
+      APP_MODE: dom-xss-target
+      PORT: 3000
+    restart: unless-stopped
+
+  multistep-target:
+    image: clickjacking-labs:latest
+    container_name: clickjacking-multistep-target
+    command: ["python", "clickjacking_app.py"]
+    ports:
+      - "${CLICKJACKING_MULTI_PORT:-3222}:3000"
+    environment:
+      APP_MODE: multistep-target
+      PORT: 3000
+    restart: unless-stopped
+
+  exploit-server:
+    image: clickjacking-labs:latest
+    container_name: clickjacking-exploit-server
+    command: ["python", "clickjacking_app.py"]
+    ports:
+      - "${CLICKJACKING_EXPLOIT_PORT:-3223}:3000"
+    environment:
+      APP_MODE: exploit-server
+      PORT: 3000
+      DOM_TARGET_URL: http://localhost:3221
+      MULTI_TARGET_URL: http://localhost:3222
+    restart: unless-stopped
