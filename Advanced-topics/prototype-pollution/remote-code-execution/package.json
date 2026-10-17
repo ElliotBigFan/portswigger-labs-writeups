@@ -1,0 +1,18 @@
+{
+  "name": "lab-rce-via-prototype-pollution",
+  "version": "1.0.0",
+  "private": true,
+  "description": "White-box reimplementation of PortSwigger Web Security Academy Lab: Remote code execution via server-side prototype pollution (Node.js/Express + Docker)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:secure": "node secure-server.js",
+    "start:collector": "node collector.js"
+  },
+  "engines": {
+    "node": "14"
+  },
+  "dependencies": {
+    "express": "4.17.1"
+  }
+}

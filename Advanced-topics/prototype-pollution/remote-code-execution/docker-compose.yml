@@ -1,0 +1,43 @@
+services:
+  # ── Vulnerable lab (the one to attack) ──────────────────────────────────
+  lab:
+    build: .
+    image: prototype-pollution-rce:latest
+    container_name: pp-rce-lab
+    ports:
+      - "4700:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+    healthcheck:
+      # node:14-alpine has NO global fetch - probe with busybox wget.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  # ── Fixed variant (side-by-side comparison for the white-box approach) ──
+  # Same image, but runs the allowlist-fixed secure-server.js.
+  lab-secure:
+    image: prototype-pollution-rce:latest
+    container_name: pp-rce-secure
+    command: ["node", "secure-server.js"]
+    ports:
+      - "4701:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+    restart: unless-stopped
+
+  # ── OOB collector (local Burp Collaborator stand-in) ────────────────────
+  # The execArgv payload curls http://collector:8888/... (compose DNS).
+  # Read the hits from the host at http://localhost:4702/logs.
+  collector:
+    image: prototype-pollution-rce:latest
+    container_name: pp-rce-collector
+    command: ["node", "collector.js"]
+    ports:
+      - "4702:8888"
+    restart: unless-stopped
