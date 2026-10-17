@@ -1,0 +1,32 @@
+services:
+  # ── Vulnerable lab (the one to attack) ──────────────────────────────────
+  lab:
+    build: .
+    image: prototype-pollution-filter-bypass:latest
+    container_name: pp-filter-bypass-lab
+    ports:
+      - "4600:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+    healthcheck:
+      # node:14-alpine has NO global fetch — use a core-modules one-liner
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/', function (r) { process.exit(r.statusCode < 500 ? 0 : 1) }).on('error', function () { process.exit(1) })"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  # ── Fixed variant (side-by-side comparison for the white-box approach) ──
+  # Starts the same image but runs secure-server.js instead of server.js.
+  lab-secure:
+    image: prototype-pollution-filter-bypass:latest
+    container_name: pp-filter-bypass-secure
+    command: ["node", "secure-server.js"]
+    ports:
+      - "4601:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+    restart: unless-stopped

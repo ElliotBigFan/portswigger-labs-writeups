@@ -1,0 +1,17 @@
+{
+  "name": "lab-bypassing-flawed-input-filters",
+  "version": "1.0.0",
+  "private": true,
+  "description": "White-box reimplementation of PortSwigger Web Security Academy Lab: Bypassing flawed input filters for server-side prototype pollution (Node.js/Express + Docker)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:secure": "node secure-server.js"
+  },
+  "engines": {
+    "node": "14"
+  },
+  "dependencies": {
+    "express": "4.17.1"
+  }
+}
