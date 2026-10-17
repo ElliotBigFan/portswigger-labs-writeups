@@ -35,6 +35,7 @@ The repository will progressively cover vulnerabilities and attack techniques fr
 - Web cache poisoning
 - HTTP request smuggling
 - OAuth vulnerabilities
+- Prototype pollution
 - JWT attacks
 - WebSockets
 - GraphQL

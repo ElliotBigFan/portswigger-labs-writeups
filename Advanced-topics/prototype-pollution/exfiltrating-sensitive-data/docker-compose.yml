@@ -1,0 +1,46 @@
+services:
+  # ── Vulnerable lab (the one to attack) ──────────────────────────────────
+  lab:
+    build: .
+    image: prototype-pollution-exfil:latest
+    container_name: pp-exfil-lab
+    ports:
+      - "4800:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+    healthcheck:
+      # node:14-alpine has NO global fetch — probe with busybox wget
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  # ── Fixed variant (side-by-side comparison for the white-box approach) ──
+  # Same image, but the change-address handler copies ONLY known address
+  # fields (allowlist) — no arbitrary-key merge, so `__proto__` pollution and
+  # the execSync shell/input gadget are impossible.
+  lab-secure:
+    image: prototype-pollution-exfil:latest
+    container_name: pp-exfil-secure
+    command: ["node", "secure-server.js"]
+    ports:
+      - "4801:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+    restart: unless-stopped
+
+  # ── OOB collector (local stand-in for Burp Collaborator) ───────────────
+  # The vim payloads inside the lab containers reach it over the compose
+  # network as http://collector:8888; the host reads the captured
+  # interactions on http://localhost:4802/logs
+  collector:
+    image: prototype-pollution-exfil:latest
+    container_name: pp-exfil-collector
+    command: ["node", "collector.js"]
+    ports:
+      - "4802:8888"
+    restart: unless-stopped
