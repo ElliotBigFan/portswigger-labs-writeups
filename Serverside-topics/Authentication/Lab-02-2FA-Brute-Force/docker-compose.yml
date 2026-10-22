@@ -1,0 +1,9 @@
+services:
+  lab:
+    build: .
+    environment:
+      AUTH_MODE: two-fa
+      PORT: 3000
+      MFA_CODE: "0427"
+    ports:
+      - "3215:3000"
