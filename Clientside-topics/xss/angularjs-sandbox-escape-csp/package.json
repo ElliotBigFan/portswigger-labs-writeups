@@ -1,0 +1,18 @@
+{
+  "name": "lab-angularjs-sandbox-escape-csp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "White-box reimplementation of PortSwigger Web Security Academy Lab: Reflected XSS with AngularJS sandbox escape and CSP (Node.js/Express + Docker)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:secure": "node secure-server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
