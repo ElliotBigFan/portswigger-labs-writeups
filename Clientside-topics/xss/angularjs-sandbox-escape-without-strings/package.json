@@ -1,0 +1,17 @@
+{
+  "name": "lab-angularjs-sandbox-escape-without-strings",
+  "version": "1.0.0",
+  "private": true,
+  "description": "White-box reimplementation of PortSwigger Web Security Academy Lab: Reflected XSS with AngularJS sandbox escape without strings (Node.js/Express + Docker)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:secure": "node secure-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
