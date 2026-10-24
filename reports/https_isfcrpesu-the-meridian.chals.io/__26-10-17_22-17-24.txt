@@ -1,7 +1,0 @@
-# Dirsearch started Sat Oct 17 22:20:40 2026 as: /usr/lib/python3/dist-packages/dirsearch/dirsearch.py -u https://isfcrpesu-the-meridian.chals.io/
-
-301   169B   https://isfcrpesu-the-meridian.chals.io/assets    -> REDIRECTS TO: http://isfcrpesu-the-meridian.chals.io/assets/
-403   555B   https://isfcrpesu-the-meridian.chals.io/assets/
-301   169B   https://isfcrpesu-the-meridian.chals.io/data    -> REDIRECTS TO: http://isfcrpesu-the-meridian.chals.io/data/
-403   555B   https://isfcrpesu-the-meridian.chals.io/data/
-403   555B   https://isfcrpesu-the-meridian.chals.io/vendor/
