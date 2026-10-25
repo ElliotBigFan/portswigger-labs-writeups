@@ -1,0 +1,8 @@
+services:
+  lab:
+    build: .
+    environment:
+      LAB_MODE: no-exposed-key
+    ports:
+      - "8702:80"
+

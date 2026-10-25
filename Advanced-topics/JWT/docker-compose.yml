@@ -1,0 +1,13 @@
+services:
+  jwt-public-key:
+    build: .
+    environment:
+      LAB_MODE: public-key
+    ports:
+      - "8701:80"
+  jwt-no-exposed-key:
+    build: .
+    environment:
+      LAB_MODE: no-exposed-key
+    ports:
+      - "8702:80"
