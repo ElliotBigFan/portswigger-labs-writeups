@@ -1,0 +1,8 @@
+services:
+  lab:
+    build: .
+    environment:
+      LAB_MODE: public-key
+    ports:
+      - "8701:80"
+
