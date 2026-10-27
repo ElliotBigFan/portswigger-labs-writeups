@@ -1,0 +1,16 @@
+services:
+  lab:
+    build: .
+    ports:
+      - "5100:5100"
+    environment:
+      - PORT=5100
+    command: node server.js
+
+  lab-secure:
+    build: .
+    ports:
+      - "5101:5101"
+    environment:
+      - PORT=5101
+    command: node secure-server.js

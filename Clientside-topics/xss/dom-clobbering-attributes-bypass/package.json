@@ -1,0 +1,13 @@
+{
+  "name": "dom-clobbering-attributes-bypass",
+  "version": "1.0.0",
+  "description": "PortSwigger Lab: Clobbering DOM attributes to bypass HTML filters (EXPERT)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start-secure": "node secure-server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
