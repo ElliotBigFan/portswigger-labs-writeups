@@ -1,0 +1,18 @@
+services:
+  lab:
+    build: .
+    command: node server.js
+    ports:
+      - "5200:5200"
+    environment:
+      - PORT=5200
+    restart: unless-stopped
+
+  lab-secure:
+    build: .
+    command: node secure-server.js
+    ports:
+      - "5201:5201"
+    environment:
+      - PORT=5201
+    restart: unless-stopped

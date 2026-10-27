@@ -1,0 +1,7 @@
+node_modules
+tests
+.git
+evidence
+*.md
+.dockerignore
+.gitignore

@@ -1,0 +1,13 @@
+{
+  "name": "dom-clobbering-enable-xss-lab",
+  "version": "1.0.0",
+  "description": "PortSwigger Lab: Exploiting DOM clobbering to enable XSS (EXPERT)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:secure": "node secure-server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
