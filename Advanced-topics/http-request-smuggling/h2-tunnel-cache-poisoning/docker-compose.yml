@@ -1,0 +1,18 @@
+services:
+  lab:
+    build: .
+    ports:
+      - "6300:6300"   # vulnerable HTTP/2 front-end with cache
+      - "6310:6310"   # vulnerable back-end (for direct testing)
+    environment:
+      - FRONTEND_KEY=lab-frontend-key-12345
+    command: sh -c "LISTEN_PORT=6310 FRONTEND_KEY=lab-frontend-key-12345 python3 backend.py & sleep 1 && LISTEN_PORT=6300 BACKEND_PORT=6310 FRONTEND_KEY=lab-frontend-key-12345 python3 frontend.py"
+
+  lab-secure:
+    build: .
+    ports:
+      - "6301:6301"   # secure HTTP/2 front-end with cache
+      - "6311:6311"   # back-end for secure
+    environment:
+      - FRONTEND_KEY=lab-frontend-key-12345
+    command: sh -c "LISTEN_PORT=6311 FRONTEND_KEY=lab-frontend-key-12345 python3 backend.py & sleep 1 && LISTEN_PORT=6301 BACKEND_PORT=6311 FRONTEND_KEY=lab-frontend-key-1234567890 python3 secure-frontend.py"

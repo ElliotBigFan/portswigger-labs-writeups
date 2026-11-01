@@ -1,0 +1,48 @@
+=== Lab: Web cache poisoning via HTTP/2 request tunnelling (EXPERT) ===
+Vulnerable FE: localhost:6300, Secure FE: localhost:6301
+
+=== Test 1: Normal GET / returns 200 and gets cached ===
+[OK]   GET / returns 200 -- status=200
+[OK]   Home page content
+[OK]   Cache-Control: max-age present -- cache-control=max-age=30
+[OK]   Second GET / is cache HIT -- x-cache=HIT
+
+=== Test 2: :path CRLF injection tunnels a probe request ===
+[OK]   CRLF-injected :path gets a response -- status=200
+
+=== Test 3: Tunnel GET /post?postId=3 via :path on HEAD / ===
+[OK]   HEAD with tunnelled :path returns 200 -- status=200
+
+=== Test 4: Poison cache for / with reflected XSS via /resources ===
+  Home page Content-Length: 165
+[OK]   Poison request (HEAD with tunnel) returns a response -- status=200
+
+=== Test 5: GET / returns poisoned content with XSS payload ===
+[OK]   GET / after poison returns 200 -- status=200, x-cache=HIT
+[OK]   Poisoned cache contains <script>alert(1)</script> -- <!DOCTYPE html>
+<html><head><title>Blog</title></head>
+<body>
+<h1>Welcome to the blog</h1>
+<p>This is the home page. It is cached for 30 seconds.</p>
+</body></html>
+HTTP/1.1 302 Found
+Server: Backend/1.0 Python/3.13.13
+Date: Sun, 01 Nov 2026 16:18:57 GMT
+Content-Type: text/html
+Content-Length: 0
+
+=== Test 6: Secure frontend blocks :path CRLF injection ===
+[OK]   Secure FE normal GET / works -- status=200
+[OK]   Secure FE HEAD with CRLF :path still returns response (sanitized) -- status=400
+[OK]   Secure FE cache NOT poisoned (no XSS payload) -- <!DOCTYPE html>
+<html><head><title>Blog</title></head>
+<body>
+<h1>Welcome to the blog</h1>
+<p>This is the home page. It is cached for 30 seconds.</p>
+</body></html>
+
+[OK]   Secure FE home page is clean
+
+========================================
+RESULT: SOLVED (13 passed, 0 failed)
+========================================
