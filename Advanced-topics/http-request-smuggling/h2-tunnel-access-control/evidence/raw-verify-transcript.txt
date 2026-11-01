@@ -1,0 +1,62 @@
+=== Lab: Bypassing access controls via HTTP/2 request tunnelling (EXPERT) ===
+Vulnerable FE: localhost:6000, Secure FE: localhost:6001
+
+
+=== Test 6: Normal request ===
+[OK]   Normal search returns 200 -- status=200
+[OK]   Search reflected -- <!DOCTYPE html>
+<html><head><title>Search</title></head>
+<body>
+<h1>Search Results</h1>
+<p>0 search results for 'hello'</p>
+</body></html>
+
+=== Test 1: CRLF injection in header name ===
+[OK]   Request with CRLF header name returns 200 -- status=200
+
+=== Test 2: Leak front-end auth headers via smuggled Content-Length ===
+[OK]   Got 200 response -- status=200
+[OK]   X-FRONTEND-KEY leaked in reflected body -- <!DOCTYPE html>
+<html><head><title>Search</title></head>
+<body>
+<h1>Search Results</h1>
+<p>0 search results for ': x
+X-SSL-VERIFIED: 0
+X-SSL-CLIENT-CN: null
+X-FRONTEND-KEY: lab-frontend-key-12345
+Connection: cl | LEAKED: : x
+X-SSL-VERIFIED: 0
+X-SSL-CLIENT-CN: null
+X-FRONTEND-KEY: lab-frontend-key-12345
+Connection: cl'</p>
+</body></html>
+[OK]   X-SSL-VERIFIED leaked
+
+=== Test 3: Tunnel GET /admin with forged auth headers ===
+[OK]   HEAD /login returned 200 -- status=200
+[OK]   Tunnelled GET /admin reached admin panel -- <!DOCTYPE html>
+<html><head><title>Admin Panel</title></head>
+<body><h1>Admin Panel</h1>
+<p>Users: administrator, wiener</p>
+<a href="/admin/delete?username=wiener">Delete wiener</a> 
+</body></html>
+
+=== Test 4: Tunnel GET /admin/delete?username=carlos ===
+[OK]   HEAD /login for delete returned 200 -- status=200
+[OK]   carlos was deleted (not in admin user list) -- <!DOCTYPE html>
+<html><head><title>Admin Panel</title></head>
+<body><h1>Admin Panel</h1>
+<p>Users: administrator, wiener</p>
+<a href="/admin/delete?username=wiener">Delete wiener</a> 
+</body></html>
+
+=== Test 5: Secure frontend blocks CRLF injection ===
+[OK]   Secure frontend still responds -- status=200
+[OK]   Secure frontend returns 200 (CRLF stripped) -- status=200
+
+========================================
+RESULT: SOLVED (12 passed, 0 failed)
+========================================
+
+Note: Check /tmp/fe5500.log for HEADERS/DOWNGRADED/TUNNELLED debug output
+      Check /tmp/be6010.log for backend request log
