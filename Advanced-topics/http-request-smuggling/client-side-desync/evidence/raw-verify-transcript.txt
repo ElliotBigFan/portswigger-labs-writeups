@@ -1,0 +1,17 @@
+=== Lab: Client-side desync (EXPERT) ===
+Vulnerable server: localhost:6500, Secure: localhost:6501
+
+[OK]   Attacker login returns 200 with session cookie -- code=200 cookie=dc0704ba39e5f47d30507bdfbb1e0568
+[OK]   POST / with CL>0 but empty body responds immediately (CL ignored) -- code=302
+[OK]   Victim session created (bot) -- cookie=5068ffca405a857220971f6b33f53376
+[OK]   Outer POST / got 302 (desync triggered) -- code=302
+[OK]   Nested smuggled POST /en/post/comment was processed -- code=302
+[OK]   Blog post returns 200 -- code=200
+[OK]   Victim session cookie captured in comment (leaked) -- victim_cookie=5068ffca405a857220971f6b33f53376
+[OK]   GET /en/my-account with stolen victim cookie -> 200 account page -- code=200
+[OK]   Secure server: outer POST -> 302 -- code=302
+[OK]   Secure server: follow-up parsed normally (200, no desync) -- code=200
+
+========================================
+RESULT: SOLVED (10 passed, 0 failed)
+========================================

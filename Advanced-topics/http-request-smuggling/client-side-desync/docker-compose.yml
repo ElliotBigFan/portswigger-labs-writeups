@@ -1,0 +1,15 @@
+services:
+  vuln:
+    build: .
+    command: python server.py
+    environment:
+      - LISTEN_PORT=6500
+    ports:
+      - "6500:6500"
+  secure:
+    build: .
+    command: python secure-server.py
+    environment:
+      - LISTEN_PORT=6501
+    ports:
+      - "6501:6501"
