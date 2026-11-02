@@ -1,0 +1,40 @@
+services:
+  vuln-frontend:
+    build: .
+    command: python frontend.py
+    environment:
+      - LISTEN_PORT=6420
+      - BACKEND_HOST=backend
+      - BACKEND_PORT=6430
+    ports:
+      - "6420:6420"
+    depends_on:
+      - backend
+
+  secure-frontend:
+    build: .
+    command: python secure-frontend.py
+    environment:
+      - LISTEN_PORT=6421
+      - BACKEND_HOST=backend-secure
+      - BACKEND_PORT=6431
+    ports:
+      - "6421:6421"
+    depends_on:
+      - backend-secure
+
+  backend:
+    build: .
+    command: python backend.py
+    environment:
+      - LISTEN_PORT=6430
+    ports:
+      - "6430:6430"
+
+  backend-secure:
+    build: .
+    command: python backend.py
+    environment:
+      - LISTEN_PORT=6431
+    ports:
+      - "6431:6431"

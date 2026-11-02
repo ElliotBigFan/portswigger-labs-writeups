@@ -1,0 +1,18 @@
+=== Lab: HTTP/2 request smuggling via CRLF injection (PRACTITIONER) ===
+Vulnerable FE: localhost:6420, Secure FE: localhost:6421
+
+[OK]   Attacker login returns 200 with session cookie -- status=200 cookie=3b4593f74b3fe42626a51562a4c9b077
+[OK]   Attacker search returns 200 -- status=200
+[OK]   Search reflected on results page
+[OK]   Victim session created (bot) -- cookie=fbbf048650a2921189e8405d34fe1dca
+[OK]   Smuggle request (CL.TE desync) gets a response -- status=200
+[OK]   Victim GET / was sent (response may be desynced) -- status=None
+[OK]   Attacker home page returns 200 -- status=200
+[OK]   Victim session cookie leaked in attacker recent searches -- victim_cookie=fbbf048650a2921189e8405d34fe1dca
+[OK]   GET /my-account with stolen victim cookie -> 200 account page -- status=200
+[OK]   Secure FE responds to request normally -- status=200
+[OK]   Secure FE: next request is normal (no desync) -- status=200
+
+========================================
+RESULT: SOLVED (11 passed, 0 failed)
+========================================
