@@ -1,0 +1,5 @@
+services:
+  apache-vuln:
+    build: .
+    ports:
+      - "6600:80"
