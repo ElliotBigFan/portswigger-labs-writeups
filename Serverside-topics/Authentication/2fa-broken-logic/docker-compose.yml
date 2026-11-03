@@ -1,0 +1,15 @@
+services:
+  vuln:
+    build: .
+    command: python server.py
+    environment:
+      - PORT=6700
+    ports:
+      - "6700:6700"
+  secure:
+    build: .
+    command: python secure-server.py
+    environment:
+      - PORT=6701
+    ports:
+      - "6701:6701"

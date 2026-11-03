@@ -1,0 +1,15 @@
+=== Lab: 2FA broken logic (PRACTITIONER) ===
+vuln=127.0.0.1:6700  secure=127.0.0.1:6701
+
+[OK]   Login as wiener -> session cookie -- code=302 cookie=1c36d4c97a4050d5c7b1526805b2872b
+[OK]   GET /login2?verify=carlos -> 2FA page for carlos (code generated) -- code=200
+[OK]   Simulated email server shows a code for carlos -- inbox='4167\n6039'
+[OK]   Brute-force POST /login2 verify=carlos -> 302 (2FA bypassed) -- code=302 found_mfa=6039
+[OK]   GET /my-account -> carlos's account page -- code=200 has_carlos=True
+[OK]   Secure: login as wiener -- code=302
+[OK]   Secure: brute-force verify=carlos never yields 302 (verify ignored) -- code=None
+[OK]   Secure: /my-account still not carlos -- code=302
+
+========================================
+RESULT: SOLVED (8 passed, 0 failed)
+========================================
