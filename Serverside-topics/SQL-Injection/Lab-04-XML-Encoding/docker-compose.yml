@@ -1,0 +1,8 @@
+services:
+  lab:
+    build: .
+    environment:
+      LAB_MODE: xml
+    ports:
+      - "8504:80"
+

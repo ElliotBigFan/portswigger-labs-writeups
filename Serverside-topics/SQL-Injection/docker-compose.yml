@@ -1,0 +1,28 @@
+services:
+  sql-time-delays:
+    build: .
+    environment:
+      LAB_MODE: time
+    ports:
+      - "8501:80"
+
+  sql-oob-interaction:
+    build: .
+    environment:
+      LAB_MODE: oob
+    ports:
+      - "8502:80"
+
+  sql-oob-exfiltration:
+    build: .
+    environment:
+      LAB_MODE: oob-exfil
+    ports:
+      - "8503:80"
+
+  sql-xml-encoding:
+    build: .
+    environment:
+      LAB_MODE: xml
+    ports:
+      - "8504:80"
