@@ -1,0 +1,13 @@
+services:
+  nosql-extraction:
+    build: .
+    environment:
+      LAB_MODE: extraction
+    ports:
+      - "8601:80"
+  nosql-operator:
+    build: .
+    environment:
+      LAB_MODE: operator
+    ports:
+      - "8602:80"
