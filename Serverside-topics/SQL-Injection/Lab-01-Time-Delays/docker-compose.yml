@@ -1,0 +1,8 @@
+services:
+  lab:
+    build: .
+    environment:
+      LAB_MODE: time
+    ports:
+      - "8501:80"
+
