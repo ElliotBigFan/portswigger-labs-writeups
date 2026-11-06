@@ -30,7 +30,7 @@ def verify(value: str) -> dict | None:
     signing_input = ".".join(value.split(".")[:2]).encode()
     signature_bytes = unb64(signature)
 
-    if header.get("alg") == "HS256":  # Header do client ký gửi điều khiển nhánh xác minh.
+    if header.get("alg") == "HS256":  # Header do client kiểm soát điều khiển nhánh xác minh.
         expected = hmac.new(
             public_pem(), signing_input, hashlib.sha256  # Lỗi: RSA public key bị dùng làm HMAC secret.
         ).digest()
@@ -56,16 +56,9 @@ async def admin(request: web.Request) -> web.Response:
         )
 ```
 
-| Giai đoạn | Trong ứng dụng local |
-| --- | --- |
-| Source | Client gửi session JWT cookie. |
-| Điều khiển không tin cậy | decode() parse header token, gồm alg. |
-| Algorithm sink | verify() chọn HMAC khi alg là HS256 hoặc RSA khi alg là RS256. |
-| Nhầm key | Nhánh HS256 dùng public_pem() làm HMAC key; /jwks.json công khai đúng RSA public key đó. |
-| Authorization sink | /admin tin claim sub sau verify; sub=administrator được xem là phiên admin. |
-| Tác động | /admin/delete?username=carlos cập nhật trạng thái solved. |
+Tại `admin()`, cookie `session` do client kiểm soát được chuyển vào `verify()`. Hàm `decode()` chỉ đọc header và payload, chưa xác minh chữ ký. Tuy nhiên, `header.get("alg")` lại quyết định nhánh xác minh: attacker đặt `HS256` để ứng dụng chạy `hmac.new(public_pem(), ...)` thay vì kiểm tra chữ ký RSA.
 
-RSA public key không phải secret nên không thể dùng an toàn làm HMAC secret. Lỗi cốt lõi là cho metadata do attacker kiểm soát chọn cơ chế xác minh khác, đồng thời dùng lại bytes của key. Chữ ký hợp lệ chưa đủ; server phải cố định algorithm và loại key được phép.
+RSA public key được công khai qua `/jwks.json`. Attacker có thể dựng đúng PEM bytes mà verifier dùng làm HMAC secret, rồi ký token chứa `sub=administrator`. Khi HMAC khớp, `verify()` trả payload và `/admin` cấp quyền dựa trên claim `sub`, cho phép xóa Carlos. Root cause là tin `alg` do client gửi và dùng RSA public key như symmetric secret.
 
 ```mermaid
 flowchart LR
