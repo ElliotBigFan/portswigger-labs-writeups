@@ -1,0 +1,8 @@
+services:
+  lab:
+    build: .
+    environment:
+      LAB_MODE: oob
+    ports:
+      - "8502:80"
+
