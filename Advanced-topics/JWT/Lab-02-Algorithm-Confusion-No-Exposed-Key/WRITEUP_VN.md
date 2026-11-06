@@ -58,22 +58,9 @@ async def admin(request: web.Request) -> web.Response:
         )
 ```
 
-1. Cookie do client kiểm soát. Decode chỉ đọc header và claims, không xác minh độ tin cậy của chúng.
-2. `alg` quyết định nhánh verifier, tức token đang điều khiển chính sách bảo mật.
-3. Nhánh HS256 dùng RSA public-key PEM làm HMAC secret. Bài này không có `/jwks.json`, nhưng public key có thể khôi phục từ chữ ký hợp lệ; nó không phải secret key.
-4. `/admin` lấy cookie không tin cậy và chuyển vào `verify()`.
-5. Sau xác minh, route cấp quyền dựa trên `sub=administrator`; đây là sink phân quyền mà token giả mạo đi tới.
+Tại `admin()`, cookie `session` do client gửi được chuyển vào `verify()`. Sau khi `decode()` đọc token, `header.get("alg")` chọn nhánh xác minh. Với `HS256`, `hmac.new(public_pem(), ...)` dùng RSA public key làm HMAC secret, dù ứng dụng phát hành token RS256.
 
-| Giai đoạn | Source và tác động |
-| --- | --- |
-| Token source | Client lấy được token RS256 hợp lệ từ /login. |
-| Không có public key endpoint | Chế độ này không cung cấp /jwks.json. |
-| Khôi phục bằng toán học | Hai chữ ký trên hai signing input khác nhau tạo phương trình có chung RSA modulus. Helper tính GCD làm ứng viên modulus. |
-| Algorithm sink | verify() chấp nhận HS256 và dùng PEM bytes của RSA public key làm HMAC key. |
-| Authorization sink | /admin tin claim sub sau khi verify. |
-| Tác động | Token administrator giả mạo cho phép xóa Carlos. |
-
-Không có endpoint public key không sửa lỗi algorithm confusion. RSA signature vẫn chứa cấu trúc toán học công khai. Dù khôi phục được public key, lỗi gốc vẫn là verifier nhận thuật toán symmetric do attacker chọn và dùng lại asymmetric key material.
+Lab không công khai `/jwks.json`, nhưng có thể tìm ứng viên RSA modulus từ hai chữ ký trên signing input khác nhau bằng phép tính GCD. Khi khôi phục được đúng public key và biểu diễn PEM, attacker dùng nó ký token HS256 chứa `sub=administrator`. Verifier chấp nhận HMAC, rồi `/admin` tin claim này và cho phép xóa Carlos. Root cause vẫn là chọn thuật toán từ input không tin cậy và dùng key sai loại; ẩn public key endpoint không sửa được lỗi đó.
 
 ```mermaid
 flowchart LR
