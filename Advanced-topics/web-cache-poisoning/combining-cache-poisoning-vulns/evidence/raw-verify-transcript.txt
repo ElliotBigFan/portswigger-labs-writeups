@@ -1,0 +1,32 @@
+== Combining web cache poisoning vulnerabilities — verify ==
+
+-- 1. cacheable pages --
+  [OK]   GET /?cb=probe1 -> 200 X-Cache: miss  (status=200 x-cache=miss)
+  [OK]   resend -> X-Cache: hit (cacheable)  (x-cache=hit)
+-- 2. X-Forwarded-Host imports malicious JSON --
+  [OK]   XFH -> 200 with payload in body  (status=200 len=1446)
+  [OK]   response embeds initTranslations( with malicious JSON
+-- 3. X-Original-URL backslash -> cacheable 302 --
+  [OK]   XOU /setlang\es -> 302 Location: /setlang/es  (status=302 loc=/setlang/es)
+  [OK]   302 is cacheable (no Set-Cookie, no no-store)  (set-cookie=False cc=None)
+-- 4. direct /setlang/es is NOT cacheable (contrast) --
+  [OK]   GET /setlang/es -> 302 with Set-Cookie (uncacheable)  (status=302 sc=lang=es; HttpOnly; Path=/)
+-- 5. POISON A: /?localized=1 with XFH (cache-buster key first) --
+  [OK]   poison A sent -> 200 with payload  (status=200)
+-- 6. CLEAN GET /?localized=1 -> poisoned HIT --
+  [OK]   clean request served POISONED body (X-Cache: hit)  (x-cache=hit has_payload=True)
+-- 7. POISON B: GET / with X-Original-URL backslash --
+  [OK]   poison B sent -> 302 /setlang/es  (status=302 loc=/setlang/es)
+-- 8. CLEAN GET / (victim, lang=en) -> forced 302 to Spanish --
+  [OK]   clean GET / -> X-Cache: hit 302 Location: /setlang/es  (status=302 x-cache=hit loc=/setlang/es)
+-- 9. simulated victim follows the chain --
+  [OK]   victim gets lang=es cookie from /setlang/es  (sc=lang=es; HttpOnly; Path=/)
+  [OK]   victim /?localized=1 -> poisoned body with DOM-XSS payload  (status=200 has_payload=True)
+  [OK]   payload sits inside initTranslations(...) sink
+-- 10. secure build ignores both headers --
+  [OK]   secure GET / with XOU+XFH -> 200 (not 302), real content  (status=200)
+  [OK]   secure response Vary-tagged  (vary=X-Forwarded-Host, X-Original-URL, Cookie)
+  [OK]   secure /?localized=1 with XFH -> real translations (no payload)  (status=200 has_payload=False)
+
+17 passed, 0 failed
+RESULT: SOLVED

@@ -1,0 +1,37 @@
+services:
+  # ── Vulnerable lab (the one to attack) ──────────────────────────────
+  lab:
+    build: .
+    image: combining-cache-poisoning-vulns:latest
+    container_name: combining-cache-poisoning-lab
+    ports:
+      - "${LAB_HTTP_PORT:-6800}:6800"
+    environment:
+      PORT: 6800
+      LAB_ID: academy
+      EXPLOIT_PORT: 6802
+    restart: unless-stopped
+
+  # ── Fixed variant (side-by-side comparison) ─────────────────────────
+  lab-secure:
+    image: combining-cache-poisoning-vulns:latest
+    container_name: combining-cache-poisoning-lab-secure
+    command: ["python", "secure_server.py"]
+    ports:
+      - "${LAB_SECURE_PORT:-6801}:6800"
+    environment:
+      PORT: 6800
+      LAB_ID: academy
+      EXPLOIT_PORT: 6802
+    restart: unless-stopped
+
+  # ── Exploit server (attacker infrastructure) ────────────────────────
+  exploit-server:
+    image: combining-cache-poisoning-vulns:latest
+    container_name: combining-cache-poisoning-exploit
+    command: ["python", "exploit_server.py"]
+    ports:
+      - "${EXPLOIT_PORT:-6802}:6802"
+    environment:
+      PORT: 6802
+    restart: unless-stopped
