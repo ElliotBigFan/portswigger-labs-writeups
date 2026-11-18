@@ -1,0 +1,29 @@
+services:
+  lab:
+    build: .
+    container_name: internal-cache-poisoning-lab
+    command: ["python", "server.py"]
+    environment:
+      LAB_PORT: "6910"
+      LAB_HOST: "lab.lvh.me:6910"
+    ports:
+      - "6910:6910"
+
+  lab-secure:
+    build: .
+    container_name: internal-cache-poisoning-lab-secure
+    command: ["python", "secure_server.py"]
+    environment:
+      LAB_PORT: "6911"
+      LAB_HOST: "lab.lvh.me:6911"
+    ports:
+      - "6911:6911"
+
+  exploit-server:
+    build: .
+    container_name: internal-cache-poisoning-exploit-server
+    command: ["python", "exploit_server.py"]
+    environment:
+      EXPLOIT_PORT: "6912"
+    ports:
+      - "6912:6912"
