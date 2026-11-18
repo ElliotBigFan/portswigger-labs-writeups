@@ -1,0 +1,18 @@
+services:
+  lab:
+    build: .
+    container_name: cache-key-injection-lab
+    command: ["python", "server.py"]
+    environment:
+      LAB_PORT: "6900"
+    ports:
+      - "6900:6900"
+
+  lab-secure:
+    build: .
+    container_name: cache-key-injection-lab-secure
+    command: ["python", "secure_server.py"]
+    environment:
+      LAB_PORT: "6901"
+    ports:
+      - "6901:6901"

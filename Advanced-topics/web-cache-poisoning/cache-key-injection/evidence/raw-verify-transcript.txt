@@ -1,0 +1,86 @@
+====================================================================
+Lab: Cache key injection - verification
+vulnerable : http://127.0.0.1:6900
+hardened   : http://127.0.0.1:6901
+====================================================================
+
+[vulnerable] bug 1 - utm_content is stripped from the cache key
+  [OK]   key(/login?lang=en) is exposed
+  [OK]   key(/login?lang=en?utm_content=abc) is exposed
+  [OK]   utm_content does NOT change the key
+  [OK]   unkeyed '?' still appends &cors=1&x=1 to the key
+
+[vulnerable] bug 1b - '$$' truncates the effective cache key
+  [OK]   plain key exposed
+  [OK]   '$$' key exposed
+  [OK]   '$$' suffix collides with the plain key
+
+[vulnerable] bug 3 - CRLF injection through the decoded Origin header
+  [OK]   status 200
+  [OK]   injected Content-Length reached the wire
+  [OK]   injected body is served
+  [OK]   reflected origin prefix survives
+
+[vulnerable] bug 2 - client-side parameter pollution in the login page
+  [OK]   login page is 200
+  [OK]   localize.js import present
+  [OK]   lang is NOT url-encoded in the src
+  [OK]   CSPP controls a second cors parameter
+  [OK]   attacker fragment terminates the src
+
+[vulnerable] FULL CHAIN - poison both entries, then be the victim
+  [OK]   a) poison request returns 200
+  [OK]   a) poison response carries alert(1)
+  [OK]   b) home poison returns 302
+  [OK]   b) Location carries the CSPP payload
+  [OK]   c) victim's first hop is a redirect
+  [OK]   c) victim lands on a login page (200)
+  [OK]   c) login page imports localize.js
+  [OK]   c) the import carries the attacker's parameters
+  [OK]   c) browser address drops the fragment
+  [OK]   c) script request hits the poisoned entry
+  [OK]   c) POISONED SCRIPT BODY IS SERVED
+  [OK]   c) real script body is gone
+  [OK]   c) second victim is poisoned too
+
+[secure] bug 1 - utm_content is stripped from the cache key
+  [OK]   key(/login?lang=en) is exposed
+  [OK]   key(/login?lang=en?utm_content=abc) is exposed
+  [OK]   utm_content DOES change the key (no stripping)
+
+[secure] bug 1b - '$$' truncates the effective cache key
+  [OK]   plain key exposed
+  [OK]   '$$' key exposed
+  [OK]   '$$' does NOT collide (key kept verbatim)
+
+[secure] bug 3 - CRLF injection through the decoded Origin header
+  [OK]   status 200
+  [OK]   no CRLF in any header value
+  [OK]   no injected body
+  [OK]   Vary: origin present
+
+[secure] bug 2 - client-side parameter pollution in the login page
+  [OK]   login page is 200
+  [OK]   localize.js import present
+  [OK]   lang IS url-encoded in the src
+  [OK]   only one cors parameter survives
+
+[secure] FULL CHAIN - poison both entries, then be the victim
+  [OK]   a) poison request returns 200
+  [OK]   a) poison response is still the real script
+  [OK]   b) home poison returns 302
+  [OK]   b) Location carries the CSPP payload
+  [OK]   c) victim's first hop is a redirect
+  [OK]   c) victim lands on a login page (200)
+  [OK]   c) login page imports localize.js
+  [OK]   c) no attacker parameters in the import
+  [OK]   c) script body is the real one
+  [OK]   c) no alert(1) anywhere on the victim path
+
+[secure] extra - the hardened key keeps every byte
+  [OK]   key contains '$$zz' verbatim
+  [OK]   key contains 'utm_content'
+
+====================================================================
+55 passed, 0 failed
+RESULT: SOLVED
