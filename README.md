@@ -34,6 +34,7 @@ The repository will progressively cover vulnerabilities and attack techniques fr
 - Insecure Deserialization
 - Web cache poisoning
 - HTTP request smuggling
+- Host header attacks
 - OAuth vulnerabilities
 - Prototype pollution
 - JWT attacks
