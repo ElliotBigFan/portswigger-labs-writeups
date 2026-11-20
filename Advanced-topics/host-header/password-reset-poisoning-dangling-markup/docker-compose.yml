@@ -1,0 +1,44 @@
+# Password reset poisoning via dangling markup
+#
+#   lab        :6920  vulnerable build
+#   lab-secure :6921  hardened build (canonical origin + strict port + escaping)
+#   exploit    :6922  attacker host AND the lab's email client
+#
+# The two app services deliver mail to the exploit server; the exploit server's
+# scanner then "fetches" the links in that mail, which is what exfiltrates the
+# password.  Nothing here talks to the internet.
+services:
+  lab:
+    build: .
+    command: ["python", "server.py"]
+    environment:
+      PORT: "6920"
+      MAIL_URL: "http://exploit:6922/email/receive"
+      MAIL_DOMAIN: "exploit:6922"
+      LAB_SCHEME: "http"
+      SCANNER_DELAY: "1.0"
+    ports:
+      - "6920:6920"
+    depends_on:
+      - exploit
+
+  lab-secure:
+    build: .
+    command: ["python", "secure_server.py"]
+    environment:
+      PORT: "6921"
+      MAIL_URL: "http://exploit:6922/email/receive"
+      MAIL_DOMAIN: "exploit:6922"
+      PUBLIC_ORIGIN: "http://localhost:6921"
+    ports:
+      - "6921:6921"
+    depends_on:
+      - exploit
+
+  exploit:
+    build: .
+    command: ["python", "exploit_server.py"]
+    environment:
+      PORT: "6922"
+    ports:
+      - "6922:6922"
