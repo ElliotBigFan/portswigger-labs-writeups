@@ -1,0 +1,611 @@
+Partial construction race conditions -- raw HTTP/2 transcript
+vulnerable https://127.0.0.1:6930   secure https://127.0.0.1:6931
+
+>>> POST /reset HTTP/2 [:6930] (reset vuln)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:17 GMT
+content-type: application/json; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=ef29ad5cbbae97cfa4e945c1066b2064; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+{"status":"reset"}
+
+>>> GET /resources/static/users.js HTTP/2 [:6930] (inspect users.js)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:17 GMT
+content-type: application/javascript
+content-length: 2243
+last-modified: Wed, 09 Dec 2026 02:26:28 GMT
+etag: "6b18bc54-8c3"
+accept-ranges: bytes
+
+const renderRegisterForm = (csrfToken) => {
+    const container = document.getElementById('register-container');
+    if (!container) return;
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/register';
+
+    const csrfInput = document.createElement('input');
+    csrfInput.type = 'hidden';
+    csrfInput.name = 'csrf';
+    csrfInput.value = csrfToken;
+
+    const usernameLabel = document.createElement('label');
+    usernameLabel.textContent = 'Username';
+
+>>> GET /register HTTP/2 [:6930] (fetch csrf)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:17 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=125d33aeb872fec7083e22f5b5b20258; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Register - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { 
+
+>>> POST /register HTTP/2 [:6930] (register alice)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:17 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Register - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { 
+
+>>> GET /email HTTP/2 [:6930] (read local email client)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:17 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Email client - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badg
+
+>>> POST /confirm?token=9c0fc740d4816d6e5c03268883ebc152 HTTP/2 [:6930] (confirm alice)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:17 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=0b1f398971f67308d29a4eac71aa5298; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Confirm - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { d
+
+>>> GET /login HTTP/2 [:6930]
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:17 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=1acdac1dc86d21f0437ebf5c1b92a1b7; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Login - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { dis
+
+>>> POST /login HTTP/2 [:6930] (login alice)
+<<< 302
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:17 GMT
+content-type: text/html; charset=UTF-8
+x-powered-by: PHP/8.2.36
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+location: /my-account
+
+>>> GET /admin HTTP/2 [:6930]
+<<< 403
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:17 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Forbidden - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge {
+
+>>> POST /confirm HTTP/2 [:6930] (missing token)
+<<< 400
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:18 GMT
+content-type: application/json; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=3784dba136345a3ae4e10f6ef6e94620; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+"Missing parameter: token"
+
+>>> POST /confirm?token= HTTP/2 [:6930] (empty token)
+<<< 400
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:18 GMT
+content-type: application/json; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=2fe4f619377062ac67c4bada27582450; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+"Missing parameter: token"
+
+>>> POST /confirm?token[]= HTTP/2 [:6930] (array token probe)
+<<< 400
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:18 GMT
+content-type: application/json; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=51fc8d25a3cda8d277c56051733959bf; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+"Incorrect token: Array"
+
+>>> GET /register HTTP/2 [:6930] (fetch csrf)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:18 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=7da69f915420eadd862f076bd523cabb; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Register - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { 
+
+>>> POST /register HTTP/2 [:6930] (register seq_user)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:18 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Register - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { 
+
+>>> GET /email HTTP/2 [:6930]
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:18 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Email client - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badg
+
+>>> POST /confirm?token[]= HTTP/2 [:6930] (sequential confirm)
+<<< 400
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:18 GMT
+content-type: application/json; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=6ef62fd6478147d7a0ea9fc5b7f8984e; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+"Incorrect token: Array"
+
+>>> GET /login HTTP/2 [:6930]
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:18 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=2cbf75b8d06becbccd77ed9493b4b2ee; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Login - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { dis
+
+>>> POST /login HTTP/2 [:6930] (login seq_user)
+<<< 401
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:18 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Login - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { dis
+
+>>> GET /register HTTP/2 [:6930] (fetch csrf)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:18 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=ae72ba08452af04851b991f62f424536; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Register - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { 
+
+!!! RACE HIT on round 0 (stream 147):
+POST /confirm?token[]= HTTP/2 -> 200 OK
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Confirm - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb
+
+>>> GET /login HTTP/2 [:6930]
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:19 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=0201319692443b898765c01689e1c7e4; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Login - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { dis
+
+>>> POST /login HTTP/2 [:6930] (login thuan1_0)
+<<< 302
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:19 GMT
+content-type: text/html; charset=UTF-8
+x-powered-by: PHP/8.2.36
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+location: /my-account
+
+>>> GET /admin HTTP/2 [:6930] (open admin panel)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:19 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Admin panel - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge
+
+>>> GET /admin/delete?username=carlos HTTP/2 [:6930] (delete carlos)
+<<< 302
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:19 GMT
+content-type: text/html; charset=UTF-8
+x-powered-by: PHP/8.2.36
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+location: /admin?msg=deleted
+
+>>> GET /admin?msg=deleted HTTP/2 [:6930] (verify solved state)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:19 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Admin panel - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge
+
+>>> POST /reset HTTP/2 [:6931] (reset secure)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:19 GMT
+content-type: application/json; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=a863eb02c9656a717b47cf3e9483da21; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+{"status":"reset"}
+
+>>> POST /confirm?token[]= HTTP/2 [:6931] (secure array probe)
+<<< 400
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:19 GMT
+content-type: application/json; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=9382db9104d956cab639a59347f65b66; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+"Invalid token"
+
+>>> GET /register HTTP/2 [:6931] (fetch csrf)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:19 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=da82ee332574e6a2d92d9db064d1e25b; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Register - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { 
+
+>>> POST /register HTTP/2 [:6931] (register bob)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:19 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Register - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { 
+
+>>> GET /email HTTP/2 [:6931]
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:19 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Email client - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badg
+
+>>> POST /confirm?token=369f23fdcb408c7ab5d43aa21cdccd4c HTTP/2 [:6931] (secure legit confirm)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:19 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=46b1e70ed96971001311b0277879c217; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Confirm - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { d
+
+>>> GET /register HTTP/2 [:6931] (fetch csrf)
+<<< 200
+server: nginx/1.30.8
+date: Wed, 09 Dec 2026 02:46:20 GMT
+content-type: text/html; charset=utf-8
+x-powered-by: PHP/8.2.36
+set-cookie: phpsessionid=3e5705ad7f763788ee10dd03c16156cf; path=/; secure; HttpOnly; SameSite=None
+expires: Thu, 19 Nov 1981 08:52:00 GMT
+cache-control: no-store, no-cache, must-revalidate
+pragma: no-cache
+x-frame-options: SAMEORIGIN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Register - Partial construction race conditions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f7f9fc; color: #222; }
+    .academy-header { background: #fff; border-bottom: 1px solid #e1e5eb; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .academy-title { font-size: 18px; font-weight: 700; color: #1b2432; }
+    .badge { 

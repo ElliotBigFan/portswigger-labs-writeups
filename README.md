@@ -30,6 +30,7 @@ The repository will progressively cover vulnerabilities and attack techniques fr
 - XXE injection
 - API vulnerabilities
 - Business logic vulnerabilities
+- Race conditions
 - Server-Side Template Injection (SSTI)
 - Insecure Deserialization
 - Web cache poisoning
@@ -45,3 +46,8 @@ The repository will progressively cover vulnerabilities and attack techniques fr
 > **Learn the vulnerability. Understand the code. Reproduce the exploit. Fix the root cause.**
 
 This project is intended for **security researchers, penetration testers, CTF players, developers, and anyone who wants to build a deeper understanding of web application security through practical, source-level analysis.**
+
+---
+
+> **Note:** These labs and accompanying write-ups are AI-assisted white-box reimplementations, so some implementation details may differ from the original PortSwigger Web Security Academy environments or contain inaccuracies. All code and documentation are provided for educational and reference purposes only.
+

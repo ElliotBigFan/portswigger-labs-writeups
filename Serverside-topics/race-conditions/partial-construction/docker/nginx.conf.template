@@ -1,0 +1,108 @@
+worker_processes auto;
+pid /run/nginx.pid;
+error_log /dev/stderr warn;
+
+events {
+    worker_connections 2048;
+}
+
+http {
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+
+    sendfile on;
+    keepalive_timeout 65;
+    keepalive_requests 100000;
+
+    access_log /dev/stdout;
+
+    server {
+        listen __PORT__ ssl;
+        http2 on;
+        http2_max_concurrent_streams 1000;
+
+        server_name localhost lab lab-secure;
+
+        ssl_certificate     /etc/nginx/ssl/cert.pem;
+        ssl_certificate_key /etc/nginx/ssl/key.pem;
+        ssl_protocols       TLSv1.2 TLSv1.3;
+
+        root /var/www/html;
+        index index.php;
+
+        location /resources/static/ {
+            try_files $uri =404;
+        }
+
+        location = / {
+            include fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME /var/www/html/index.php;
+            fastcgi_pass 127.0.0.1:9000;
+        }
+
+        location = /register {
+            include fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME /var/www/html/register.php;
+            fastcgi_pass 127.0.0.1:9000;
+        }
+
+        location = /confirm {
+            include fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME /var/www/html/confirm.php;
+            fastcgi_pass 127.0.0.1:9000;
+        }
+
+        location = /login {
+            include fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME /var/www/html/login.php;
+            fastcgi_pass 127.0.0.1:9000;
+        }
+
+        location = /logout {
+            include fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME /var/www/html/logout.php;
+            fastcgi_pass 127.0.0.1:9000;
+        }
+
+        location = /my-account {
+            include fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME /var/www/html/my-account.php;
+            fastcgi_pass 127.0.0.1:9000;
+        }
+
+        location = /admin {
+            include fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME /var/www/html/admin.php;
+            fastcgi_pass 127.0.0.1:9000;
+        }
+
+        location = /admin/delete {
+            include fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME /var/www/html/delete.php;
+            fastcgi_pass 127.0.0.1:9000;
+        }
+
+        location = /email {
+            include fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME /var/www/html/mailbox.php;
+            fastcgi_pass 127.0.0.1:9000;
+        }
+
+        location = /reset {
+            include fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME /var/www/html/reset.php;
+            fastcgi_pass 127.0.0.1:9000;
+        }
+
+        location ~ \.php$ {
+            try_files $uri =404;
+            include fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+            fastcgi_pass 127.0.0.1:9000;
+        }
+
+        location / {
+            return 404;
+        }
+    }
+}

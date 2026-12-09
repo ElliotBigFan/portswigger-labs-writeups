@@ -1,0 +1,30 @@
+# Partial construction race conditions (PHP 8.2 + Nginx HTTP/2 TLS)
+#
+#   lab        https://localhost:6930  vulnerable build
+#   lab-secure https://localhost:6931  hardened build (atomic INSERT + strict token check)
+services:
+  lab:
+    build: .
+    container_name: race-partial-construction-lab
+    environment:
+      PORT: "6930"
+      SECURE_MODE: "0"
+      RACE_WINDOW_MS: "40"
+      PRE_INSERT_MS: "0"
+      CONFIRM_JITTER_MS: "20"
+    ports:
+      - "6930:6930"
+    tmpfs:
+      - /var/www/data
+
+  lab-secure:
+    build: .
+    container_name: race-partial-construction-secure
+    environment:
+      PORT: "6931"
+      SECURE_MODE: "1"
+      RACE_WINDOW_MS: "35"
+    ports:
+      - "6931:6931"
+    tmpfs:
+      - /var/www/data
